@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Отчёты и аналитика{% endblock %}
+{% block content %}
+<style>
+.reports-container {
+    max-width: 72rem;
+    margin: 2rem auto 0;
+    background-color: #fff;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.reports-title {
+    font-size: 1.875rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    color: #1f2937;
+}
+
+.chart-container {
+    margin-bottom: 2.5rem;
+}
+
+.inventory-chart {
+    width: 100%;
+    max-height: 24rem;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.stats-table {
+    min-width: 100%;
+    border: 1px solid #d1d5db;
+    border-collapse: collapse;
+}
+
+.stats-table thead {
+    background-color: #f9fafb;
+}
+
+.table-header {
+    padding: 0.75rem 1.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #374151;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-right: 1px solid #d1d5db;
+}
+
+.table-header:last-child {
+    border-right: none;
+}
+
+.category-column {
+    text-align: left;
+}
+
+.count-column,
+.in-use-column,
+.in-stock-column,
+.decommissioned-column {
+    text-align: center;
+}
+
+.table-row {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.table-row:hover {
+    background-color: #f9fafb;
+}
+
+.table-cell {
+    padding: 1rem 1.5rem;
+    white-space: nowrap;
+    border-right: 1px solid #e5e7eb;
+}
+
+.table-cell:last-child {
+    border-right: none;
+}
+
+.category-cell {
+    color: #111827;
+    font-weight: 500;
+}
+
+.count-cell,
+.in-use-cell,
+.in-stock-cell,
+.decommissioned-cell {
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .reports-container {
+        padding: 1rem;
+    }
+
+    .reports-title {
+        font-size: 1.5rem;
+    }
+
+    .table-header,
+    .table-cell {
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+</style>
+
+<div class="reports-container">
+    <h2 class="reports-title">Отчёты и аналитика</h2>
+
+    <div class="chart-container">
+        <canvas id="inventoryChart" class="inventory-chart"></canvas>
+    </div>
+
+    <div class="table-container">
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th class="table-header category-column">Категория</th>
+                    <th class="table-header count-column">Количество</th>
+                    <th class="table-header in-use-column">В работе</th>
+                    <th class="table-header in-stock-column">На складе</th>
+                    <th class="table-header decommissioned-column">Списано</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in stats %}
+                <tr class="table-row">
+                    <td class="table-cell category-cell">{{ stat.category }}</td>
+                    <td class="table-cell count-cell">{{ stat.total }}</td>
+                    <td class="table-cell in-use-cell">{{ stat.in_use }}</td>
+                    <td class="table-cell in-stock-cell">{{ stat.in_stock }}</td>
+                    <td class="table-cell decommissioned-cell">{{ stat.decommissioned }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const labels = {{ chart_labels | safe }};
+    const data = {{ chart_data | safe }};
+
+    const ctx = document.getElementById('inventoryChart');
+    if (!ctx) return;
+
+    new Chart(ctx.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Количество активов',
+                data: data,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1,
+                borderRadius: 4,
+                maxBarThickness: 50,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        }
+                    }
+                },
+                tooltip: {
+                    enabled: true,
+                    mode: 'index',
+                    intersect: false,
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Категории',
+                        font: {
+                            size: 16,
+                            weight: 'bold'
+                        }
+                    },
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 30,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Количество',
+                        font: {
+                            size: 16,
+                            weight: 'bold'
+                        }
+                    },
+                    ticks: {
+                        stepSize: 1,
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

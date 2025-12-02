@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Редактировать актив — {{ item.name }}{% endblock %}
+{% block content %}
+<style>
+/* Карточка */
+.card {
+    max-width: 42rem;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* Заголовок */
+.card-header {
+    background: linear-gradient(to right, #3b82f6, #1e40af);
+    padding: 1.5rem;
+    color: white;
+}
+
+.card-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+}
+
+.card-subtitle {
+    opacity: 0.9;
+    margin-top: 0.25rem;
+}
+
+/* Статусы */
+.status-label {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-work {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-stock {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-repair {
+    background: #fef9c3;
+    color: #92400e;
+}
+
+.status-default {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+/* Форма */
+.form {
+    padding: 1.5rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.25rem;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.form-input:focus {
+    border-color: #3b82f6;
+    outline: none;
+    box-shadow: 0 0 0 2px #93c5fd;
+}
+
+/* Кнопки */
+.form-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+@media (min-width: 640px) {
+    .form-actions {
+        flex-direction: row;
+    }
+}
+
+.btn-primary {
+    padding: 0.5rem 1rem;
+    background: #2563eb;
+    color: white;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.btn-secondary {
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background: #f9fafb;
+}
+
+/* История изменений */
+.history-section {
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem 1.5rem;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.section-title i {
+    color: #6b7280;
+    margin-right: 0.5rem;
+}
+
+.history-table-wrapper {
+    background-color: #f9fafb;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: 0.5rem 1rem;
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.history-table th {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.history-table tr {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.history-table tr:hover {
+    background-color: #f3f4f6;
+}
+
+.change-field {
+    font-weight: 500;
+}
+
+.no-history {
+    background-color: #f9fafb;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    color: #6b7280;
+}
+
+</style>
+
+<div class="card">
+    <!-- Заголовок с иконкой -->
+    <div class="card-header">
+        <div class="card-header-inner">
+            <div>
+                <h2 class="card-title">
+                    <i class="fas fa-edit mr-3"></i>
+                    Редактирование: {{ item.name }}
+                </h2>
+                <p class="card-subtitle">ID: {{ item.id }} | Последнее изменение: {{ item.updated_at|default('сегодня', true) }}</p>
+            </div>
+            <span class="status-label {% if item.status == 'в работе' %}status-work{% elif item.status == 'на складе' %}status-stock{% elif item.status == 'ремонт' %}status-repair{% else %}status-default{% endif %}">
+                {{ item.status }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Основная форма -->
+    <form method="POST" class="form">
+        <div class="form-grid">
+            <!-- Колонка 1 -->
+            <div>
+                <div class="form-group">
+                    <label class="form-label">Название актива</label>
+                    <input class="form-input" type="text" name="name" value="{{ item.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Категория</label>
+                    <input class="form-input" type="text" name="category" value="{{ item.category }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Количество</label>
+                    <input class="form-input" type="number" name="quantity" value="{{ item.quantity }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Местоположение</label>
+                    <input class="form-input" type="text" name="location" value="{{ item.location }}" required>
+                </div>
+            </div>
+
+            <!-- Колонка 2 -->
+            <div>
+                <div class="form-group">
+                    <label class="form-label">Ответственный</label>
+                    <input class="form-input" type="text" name="owner" value="{{ item.owner }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Характеристики</label>
+                    <textarea class="form-input" name="specs" rows="3">{{ item.specs }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Статус</label>
+                    <select class="form-input" name="status">
+                        <option value="в работе" {% if item.status == 'в работе' %}selected{% endif %}>В работе</option>
+                        <option value="на складе" {% if item.status == 'на складе' %}selected{% endif %}>На складе</option>
+                        <option value="ремонт" {% if item.status == 'ремонт' %}selected{% endif %}>В ремонте</option>
+                        <option value="списан" {% if item.status == 'списан' %}selected{% endif %}>Списан</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="form-actions">
+            <a href="/inventory" class="btn-secondary">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Назад
+            </a>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save mr-2"></i>
+                Сохранить изменения
+            </button>
+        </div>
+    </form>
+
+    <!-- История изменений -->
+    {% if item.history %}
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <tr><th>Дата</th><td>{{ item.history.timestamp }}</td></tr>
+                <tr><th>Пользователь</th><td>{{ item.history.user }}</td></tr>
+                <tr><th>Действие</th><td>{{ item.history.action }}</td></tr>
+                <tr><th>Изменения</th>
+                    <td>
+                        {% for f, v in item.history.changes.items() %}
+                            <b>{{ f }}</b>: {{ v[0] }} → {{ v[1] }}<br>
+                        {% endfor %}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-history">История отсутствует</div>
+    {% endif %}
+
+</div>
+{% endblock %}

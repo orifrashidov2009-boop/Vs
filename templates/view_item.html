@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — Просмотр актива{% endblock %}
+{% block content %}
+<style>
+/* Основные стили контейнера */
+.item-container {
+    max-width: 72rem;
+    margin: 0 auto;
+    background-color: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+/* Шапка элемента */
+.item-header {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    .item-header {
+        flex-direction: row;
+    }
+}
+
+/* Секция с фото */
+.item-photo-section {
+    padding: 1.5rem;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .item-photo-section {
+        width: 33.333333%;
+    }
+}
+
+.photo-wrapper {
+    position: relative;
+}
+
+.item-photo {
+    width: 100%;
+    height: 16rem;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 300ms;
+}
+
+.item-photo:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.no-photo-placeholder {
+    width: 100%;
+    height: 16rem;
+    background: linear-gradient(to bottom right, #f3f4f6, #e5e7eb);
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+}
+
+.no-photo-placeholder i {
+    font-size: 2.25rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Бейдж статуса */
+.status-badge {
+    position: absolute;
+    top: -0.75rem;
+    right: -0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.status-в-работе {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.status-на-складе {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.status-ремонт {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Секция QR-кода */
+.qr-code-section {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background-color: #f9fafb;
+    border-radius: 0.5rem;
+    text-align: center;
+}
+
+.qr-code {
+    width: 8rem;
+    height: 8rem;
+    margin: 0 auto;
+}
+
+.item-id {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.5rem;
+}
+
+/* Секция информации */
+.item-info-section {
+    padding: 1.5rem;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .item-info-section {
+        width: 66.666667%;
+    }
+}
+
+.item-title-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.item-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+}
+
+.item-category {
+    color: #4b5563;
+    margin-top: 0.25rem;
+}
+
+.item-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.edit-button,
+.delete-button {
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    transition: background-color 300ms;
+    text-decoration: none;
+}
+
+.edit-button {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.edit-button:hover {
+    background-color: #fde68a;
+}
+
+.delete-button {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.delete-button:hover {
+    background-color: #fecaca;
+}
+
+.item-actions i {
+    margin-right: 0.25rem;
+}
+
+/* Сетка деталей */
+.item-details-grid {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .item-details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.detail-card {
+    padding: 1rem;
+    background-color: #f9fafb;
+    border-radius: 0.5rem;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.detail-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.detail-title i {
+    color: #3b82f6;
+    margin-right: 0.5rem;
+}
+
+.detail-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.detail-item {
+    display: flex;
+    margin-top: 0.5rem;
+}
+
+.detail-item:first-child {
+    margin-top: 0;
+}
+
+.detail-label {
+    width: 8rem;
+    color: #6b7280;
+}
+
+.detail-value {
+    font-weight: 500;
+    margin-left: 10px;
+}
+
+.detail-content {
+    font-size: 0.875rem;
+    white-space: pre-line;
+    margin: 0;
+}
+
+/* История изменений */
+.history-section {
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem 1.5rem;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.section-title i {
+    color: #6b7280;
+    margin-right: 0.5rem;
+}
+
+.history-table-wrapper {
+    background-color: #f9fafb;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: 0.5rem 1rem;
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.history-table th {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.history-table tr {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.history-table tr:hover {
+    background-color: #f3f4f6;
+}
+
+.change-field {
+    font-weight: 500;
+}
+
+.no-history {
+    background-color: #f9fafb;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    color: #6b7280;
+}
+
+/* Кнопка назад */
+.back-button-section {
+    padding: 0 1.5rem 1.5rem;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    color: #374151;
+    transition: background-color 300ms;
+    text-decoration: none;
+}
+
+.back-button:hover {
+    background-color: #f9fafb;
+}
+
+.back-button i {
+    margin-right: 0.5rem;
+}
+</style>
+
+<div class="item-container">
+    <!-- Заголовок с фото и основной информацией -->
+    <div class="item-header">
+        <!-- Блок с фото -->
+        <div class="item-photo-section">
+            <div class="photo-wrapper">
+                {% if item.get('photo') %}
+                <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="Фото актива {{ item.name }}" class="item-photo">
+                {% else %}
+                <div class="no-photo-placeholder">
+                    <i class="fas fa-camera"></i>
+                    <span>Фото отсутствует</span>
+                </div>
+                {% endif %}
+                <!-- Статус -->
+                <div style="background-color: #b2c1f5;" class="status-badge status-{{ item.status|lower|replace(' ', '-') }}">
+                    {{ item.status }}
+                </div>
+            </div>
+
+            <!-- QR-код (дополнительно) -->
+            <div class="qr-code-section">
+                <div id="qrcode" class="qr-code"></div>
+                <p class="item-id">ID: {{ item.id }}</p>
+            </div>
+        </div>
+
+        <!-- Основная информация -->
+        <div class="item-info-section">
+            <div class="item-title-section">
+                <h1 class="item-title">{{ item.name }}</h1>
+                {% if session.role == 'admin' %}
+                <div class="item-actions">
+                    <a href="/inventory/edit/{{ item.id }}" class="edit-button">
+                        <i class="fas fa-edit"></i>
+                        Редактировать
+                    </a>
+                    <a href="/inventory/delete/{{ item.id }}" class="delete-button" onclick="return confirm('Вы уверены, что хотите удалить этот актив?')">
+                        <i class="fas fa-trash-alt"></i>
+                        Удалить
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <p class="item-category">{{ item.category }}</p>
+
+            <!-- Детали -->
+            <div class="item-details-grid">
+                <div class="detail-card">
+                    <h3 class="detail-title">
+                        <i class="fas fa-info-circle"></i>
+                        Основная информация
+                    </h3>
+                    <ul class="detail-list">
+                        <li class="detail-item">
+                            <span class="detail-label">Количество:</span>
+                            <span class="detail-value">{{ item.quantity }} шт.</span>
+                        </li>
+                        <li class="detail-item">
+                            <span class="detail-label">Местоположение:</span>
+                            <span class="detail-value">{{ item.location }}</span>
+                        </li>
+                        <li class="detail-item">
+                            <span class="detail-label">Ответственный:</span>
+                            <span class="detail-value">{{ item.owner or 'Не назначен' }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="detail-card">
+                    <h3 class="detail-title">
+                        <i class="fas fa-tools"></i>
+                        Характеристики
+                    </h3>
+                    <p class="detail-content">{{ item.specs or 'Не указаны' }}</p>
+                </div>
+
+                <div class="detail-card full-width">
+                    <h3 class="detail-title">
+                        <i class="fas fa-align-left"></i>
+                        Описание
+                    </h3>
+                    <p class="detail-content">{{ item.description or 'Описание отсутствует' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История изменений -->
+    <div class="history-section">
+        <h3 class="section-title">
+            <i class="fas fa-history"></i>
+            История изменений
+        </h3>
+       {% if item.history %}
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <tr><th>Дата</th><td>{{ item.history.timestamp }}</td></tr>
+                    <tr><th>Пользователь</th><td>{{ item.history.user }}</td></tr>
+                    <tr><th>Действие</th><td>{{ item.history.action }}</td></tr>
+                    <tr><th>Изменения</th>
+                        <td>
+                            {% for f, v in item.history.changes.items() %}
+                                <p style="font-weight: 550;">{{ f }}:</p> {{ v[0] }} → {{ v[1] }}<br>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        {% else %}
+            <div class="no-history">История отсутствует</div>
+        {% endif %}
+
+    </div>
+
+    <!-- Кнопка назад -->
+    <div class="back-button-section">
+        <a href="/inventory" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Вернуться к списку
+        </a>
+    </div>
+</div>
+
+<!-- Скрипт для генерации QR-кода -->
+<script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    new QRCode(document.getElementById("qrcode"), {
+        text: "{{ url_for('view_item', item_id=item.id, _external=True) }}",
+        width: 128,
+        height: 128,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+    });
+});
+</script>
+{% endblock %}

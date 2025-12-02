@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления | Инвентаризация активов{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-content {
+        padding: 2rem;
+    }
+
+    .welcome-section {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .welcome-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: wave 2s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(20deg); }
+        75% { transform: rotate(-20deg); }
+    }
+
+    .welcome-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-username {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .welcome-description {
+        font-size: 1.125rem;
+        opacity: 0.95;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 0.75rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: #667eea;
+        box-shadow: 0 20px 25px -5px rgba(102, 126, 234, 0.2);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .feature-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+    .feature-description {
+        font-size: 0.875rem;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+    .stats-section {
+        margin-top: 2rem;
+        padding: 2rem;
+        background: #f9fafb;
+        border-radius: 0.75rem;
+    }
+
+    .stats-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        text-align: center;
+        border-left: 4px solid #667eea;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    @media (max-width: 768px) {
+        .welcome-title {
+            font-size: 1.875rem;
+        }
+
+        .welcome-username {
+            font-size: 2rem;
+        }
+
+        .welcome-description {
+            font-size: 1rem;
+        }
+
+        .dashboard-content {
+            padding: 1rem;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-content">
+    <div class="welcome-section">
+        <div class="welcome-icon">👋</div>
+        <h1 class="welcome-title">Добро пожаловать, {{ username }}</h1>
+        <p class="welcome-description">
+            {% if role == 'admin' %}
+            Вы вошли как администратор. У вас есть полный доступ ко всем функциям системы управления инвентарем.
+            {% else %}
+            Вы вошли как пользователь. У вас есть доступ к просмотру инвентаря и основным функциям системы.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <a href="/inventory" style="text-decoration: none;">
+                <div class="feature-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <h3 class="feature-title">Инвентарь</h3>
+                <p class="feature-description">
+                    Управление всем оборудованием и активами компании
+                </p>
+            </a>
+        </div>
+
+        <div class="feature-card">
+            <a href="/analytics" style="text-decoration: none;">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title">Аналитика</h3>
+                <p class="feature-description">
+                    Статистика и отчеты по использованию активов
+                </p>
+            </a>
+        </div>
+
+        <div class="feature-card">
+            <a href="#" style="text-decoration: none;">
+                <div class="feature-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3 class="feature-title">История</h3>
+                <p class="feature-description">
+                    Отслеживание всех изменений и перемещений
+                </p>
+            </a>    
+        </div>
+
+        {% if role == 'admin' %}
+        <a href="#" style="text-decoration: none;">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <h3 class="feature-title">Администрирование</h3>
+                <p class="feature-description">
+                    Управление пользователями и настройками системы
+                </p>
+            </div>
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="stats-section">
+        <h2 class="stats-title">Быстрая статистика</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_items }}</div>
+                <div class="stat-label">Всего активов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ in_use }}</div>
+                <div class="stat-label">В использовании</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ in_stock }}</div>
+                <div class="stat-label">На складе</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ needs_attention }}</div>
+                <div class="stat-label">Требует внимания</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,495 @@
+{% extends "base.html" %}
+{% block title %}Добавить актив{% endblock %}
+{% block content %}
+
+<style>
+:root{
+  --bg: #f7f8fb;
+  --card-bg: rgba(255,255,255,0.85);
+  --glass-border: rgba(0, 0, 0, 0.6);
+  --accent-1: #10b981;
+  --accent-2: #059669;
+  --muted: #ffffff;
+  --text: #ffffff;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --shadow-soft: 0 10px 30px rgba(16,24,40,0.08);
+  --shadow-strong: 0 18px 46px rgba(16,24,40,0.12);
+  --transition-fast: 180ms cubic-bezier(.2,.9,.3,1);
+}
+
+body {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 40%, var(--bg) 100%);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+
+}
+
+.card {
+  max-width: 900px;
+  margin: 1.5rem auto;
+  background: linear-gradient(180deg, rgba(155, 162, 241, 0.9), rgba(200, 200, 246, 0.85));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-strong);
+  border: 1px solid rgba(14, 22, 33, 0.04);
+  overflow: hidden;
+  backdrop-filter: blur(8px) saturate(110%);
+  animation: floatIn .45s var(--transition-fast) both;
+}
+
+.card-header {
+  padding: 2rem 2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+}
+
+.card-title {
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  font-size:1.75rem;
+  font-weight:700;
+  color: var(--text);
+}
+
+.card-subtitle {
+  color: var(--muted);
+  font-size: .98rem;
+}
+
+.form {
+  padding: 2rem;
+  display:block;
+}
+
+.form-grid {
+  display:grid;
+  gap:1.4rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 880px) {
+  .form-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.form-group { 
+  display:flex; 
+  flex-direction:column; 
+  gap:.45rem;
+  width: 100%;
+}
+
+.form-label {
+  font-size:.92rem;
+  font-weight:600;
+  color: #000000;
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+}
+
+.required { 
+  color:#ef4444; 
+  font-weight:700; 
+  font-size: .95rem; 
+  margin-left:2px; 
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  border-radius: var(--radius-md);
+  border: 1px solid #eef2f6;
+  background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(250,250,252,0.8));
+  padding: .78rem 1rem;
+  font-size:.95rem;
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
+  box-shadow: var(--shadow-soft);
+  width: 100%;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline:none;
+  border-color: var(--accent-1);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(16,185,129,0.08);
+}
+
+.form-textarea { 
+  min-height:100px; 
+  resize:vertical;
+}
+
+.form-hint { 
+  font-size:.8rem; 
+  color: #000000; 
+}
+
+.file-upload {
+  border-radius: 14px;
+  padding: 1.6rem;
+  border: 1px dashed rgba(14,22,33,0.06);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(247,250,252,0.5));
+  cursor:pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+  width: 100%;
+}
+
+.file-upload:hover { 
+  transform: translateY(-4px); 
+  border-color: rgba(16,185,129,0.15); 
+  background: #fbfffd; 
+}
+
+.file-upload-icon { 
+  font-size:2.4rem; 
+  color:#9aa4ad; 
+}
+
+.file-upload strong { 
+  color: var(--accent-1); 
+}
+
+.file-input { 
+  display:none; 
+}
+
+.file-preview { 
+  display:none; 
+  margin-top: .8rem;
+  text-align: center;
+}
+
+.file-preview.active { 
+  display:block; 
+}
+
+.preview-image { 
+  max-width:220px; 
+  border-radius:10px; 
+  box-shadow: 0 12px 30px rgba(12,20,30,0.08); 
+}
+
+.form-actions {
+  margin-top: 1.6rem;
+  border-top:1px solid rgba(14,22,33,0.04);
+  padding-top:1.2rem;
+  display:flex;
+  gap: 1rem;
+  flex-direction:row;
+  justify-content:flex-end;
+  align-items:center;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg,var(--accent-1),var(--accent-2));
+  color:white;
+  border:none;
+  padding: .95rem 1.9rem;
+  border-radius: 12px;
+  font-weight:700;
+  box-shadow: 0 12px 30px rgba(16,185,129,0.18);
+  cursor:pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-primary:hover { 
+  transform: translateY(-3px); 
+  box-shadow: 0 20px 40px rgba(16,185,129,0.22); 
+}
+
+.btn-secondary {
+  background: linear-gradient(90deg, #dc2626, #b91c1c);
+  border:none;
+  padding:.95rem 1.9rem;
+  border-radius:12px;
+  color:white;
+  font-weight:700;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  box-shadow: 0 12px 30px rgba(220, 38, 38, 0.18);
+  cursor:pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-3px); 
+  box-shadow: 0 20px 40px rgba(220, 38, 38, 0.22);
+}
+
+.input-error { 
+  border-color: #f97373 !important; 
+  box-shadow: 0 6px 20px rgba(249,115,115,0.08); 
+}
+
+.error-text { 
+  color: #dc2626; 
+  font-size: .82rem; 
+  margin-top: .28rem; 
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.row-span {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.row-span > div {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+
+@keyframes floatIn {
+  from { transform: translateY(6px); opacity:0; }
+  to { transform: translateY(0); opacity:1; }
+}
+
+@media (max-width: 880px) {
+  .row-span {
+    grid-template-columns: 1fr;
+  }
+  
+  .row-span > div:last-child {
+    width: 100%;
+  }
+}
+
+@media (max-width:640px) {
+  .form-actions { 
+    flex-direction:column-reverse; 
+  }
+  
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+}
+
+@media (max-width:479px) {
+  body { padding: 1rem; }
+  .card { margin: .8rem 0; border-radius: 14px; }
+  .card-header { padding: 1.6rem; }
+  .card-title { font-size: 1.4rem; }
+}
+</style>
+
+<div class="card" role="region" aria-label="Добавить актив">
+  <div class="card-header">
+    <div class="card-title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
+        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.95)"/>
+      </svg>
+      <span>Добавить новый актив</span>
+    </div>
+    <div class="card-subtitle">Заполните информацию об активе — поля с * обязательны</div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="form" id="assetForm" novalidate>
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label class="form-label" for="name">Название актива <span class="required">*</span></label>
+        <input id="name" class="form-input" name="name" type="text" placeholder="Например: Ноутбук Dell XPS 15" required aria-required="true" />
+        <div class="error-text" id="err-name" aria-live="polite" style="display:none"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="category">Категория <span class="required">*</span></label>
+        <select id="category" class="form-select" name="category" required aria-required="true">
+          <option value="">Выберите категорию</option>
+          <option value="Компьютеры">Компьютеры</option>
+          <option value="Оргтехника">Оргтехника</option>
+          <option value="Мебель">Мебель</option>
+          <option value="Электроника">Электроника</option>
+          <option value="Инструменты">Инструменты</option>
+          <option value="Другое">Другое</option>
+        </select>
+        <div class="error-text" id="err-category" aria-live="polite" style="display:none"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="quantity">Количество <span class="required">*</span></label>
+        <input id="quantity" class="form-input" name="quantity" type="number" min="1" value="1" required aria-required="true" />
+        <div class="form-hint">Укажите количество единиц</div>
+        <div class="error-text" id="err-quantity" aria-live="polite" style="display:none"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="status">Статус <span class="required">*</span></label>
+        <select id="status" class="form-select" name="status" required>
+          <option value="на складе">На складе</option>
+          <option value="в работе">В работе</option>
+          <option value="ремонт">В ремонте</option>
+          <option value="списан">Списан</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="location">Местоположение <span class="required">*</span></label>
+        <input id="location" class="form-input" name="location" type="text" placeholder="Офис 301, Склад А" required />
+        <div class="error-text" id="err-location" aria-live="polite" style="display:none"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="owner">Ответственный</label>
+        <input id="owner" class="form-input" name="owner" type="text" placeholder="ФИО ответственного (необязательно)" />
+      </div>
+
+      <div class="row-span">
+        <div>
+          <label class="form-label" for="specs">Характеристики</label>
+          <textarea id="specs" class="form-textarea" name="specs" placeholder="Модель, серийный номер, дополнительно..."></textarea>
+        </div>
+        <div>
+          <label class="form-label" for="warranty">Гарантия (месяцы)</label>
+          <input id="warranty" class="form-input" name="warranty" type="number" min="0" placeholder="0" />
+          <div class="form-hint">Если не указано — оставьте 0</div>
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label class="form-label" for="description">Описание</label>
+        <textarea id="description" class="form-textarea" name="description" placeholder="Дополнительная информация об активе"></textarea>
+      </div>
+
+      <div class="form-group full-width">
+        <label class="form-label">Фото актива</label>
+
+        <label for="photo" class="file-upload" id="dropzone">
+          <div class="file-upload-icon" aria-hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 3v9" stroke="#9aa4ad" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 16v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2" stroke="#9aa4ad" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="file-upload-text"><strong>Нажмите для загрузкиили перетащите сюда</strong> </div>
+          <div class="form-hint">Поддерживается: JPG, PNG, GIF • максимум 5 MB</div>
+        </label>
+
+        <input id="photo" class="file-input" type="file" name="photo" accept="image/*" />
+        <div id="preview" class="file-preview" aria-live="polite">
+          <img id="preview-img" class="preview-image" alt="Предпросмотр фото актива"/>
+        </div>
+        <div class="error-text" id="err-photo" style="display:none"></div>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <a href="/inventory" class="btn-secondary" role="button" aria-label="Отмена">Отмена</a>
+      <button type="submit" class="btn-primary" aria-label="Сохранить актив">Сохранить актив</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  const form = document.getElementById('assetForm');
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('photo');
+  const preview = document.getElementById('preview');
+  const previewImg = document.getElementById('preview-img');
+
+  ['dragenter','dragover'].forEach(evt => {
+    dropzone.addEventListener(evt, (e)=>{ e.preventDefault(); e.stopPropagation(); dropzone.style.transform='translateY(-6px)'; dropzone.style.borderColor='rgba(16,185,129,0.3)'; });
+  });
+  ['dragleave','drop'].forEach(evt => {
+    dropzone.addEventListener(evt, (e)=>{ e.preventDefault(); e.stopPropagation(); dropzone.style.transform='translateY(0)'; dropzone.style.borderColor=''; });
+  });
+
+  dropzone.addEventListener('drop', function(e){
+    const dt = e.dataTransfer;
+    if (!dt || !dt.files || !dt.files.length) return;
+    fileInput.files = dt.files;
+    handleFile(dt.files[0]);
+  });
+
+  dropzone.addEventListener('click', ()=> fileInput.click());
+  fileInput.addEventListener('change', (e)=> handleFile(e.target.files[0]) );
+
+  function handleFile(file){
+    if(!file) return;
+    const maxMB = 10;
+    const allowed = ['image/jpeg','image/png','image/gif','image/webp'];
+    const errEl = document.getElementById('err-photo');
+    errEl.style.display = 'none';
+
+    if(file.size > maxMB * 1024 * 1024){
+      errEl.textContent = 'Файл слишком большой — максимум 5MB';
+      errEl.style.display = 'block';
+      return;
+    }
+    if(!allowed.includes(file.type)){
+      errEl.textContent = 'Неподдерживаемый формат файла';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e){
+      previewImg.src = e.target.result;
+      preview.classList.add('active');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  form.addEventListener('submit', function(e){
+    const fields = [
+      {id:'name', required:true, msg:'Введите название актива'},
+      {id:'category', required:true, msg:'Выберите категорию'},
+      {id:'quantity', required:true, min:1, msg:'Укажите корректное количество'},
+      {id:'location', required:true, msg:'Укажите местоположение'}
+    ];
+    let valid = true;
+
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const err = document.getElementById('err-'+f.id);
+      if(err){ err.style.display='none'; err.textContent=''; }
+      if(el) el.classList.remove('input-error');
+    });
+
+    for(const f of fields){
+      const el = document.getElementById(f.id);
+      const err = document.getElementById('err-'+f.id);
+      if(!el) continue;
+      const val = el.value && el.value.toString().trim();
+      if(f.required && (!val || val === '')){
+        valid = false;
+        el.classList.add('input-error');
+        if(err){ err.textContent = f.msg; err.style.display = 'block'; }
+      } else if(f.min !== undefined && Number(val) < f.min){
+        valid = false;
+        el.classList.add('input-error');
+        if(err){ err.textContent = f.msg; err.style.display = 'block'; }
+      }
+    }
+
+    if(!valid){
+      e.preventDefault();
+      const firstError = document.querySelector('.input-error');
+      if(firstError) firstError.focus();
+      return false;
+    }
+  });
+
+})();
+</script>
+
+{% endblock %}

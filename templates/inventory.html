@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+{% block title %}Управление инвентарём{% endblock %}
+{% block content %}
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f9fafb;
+    color: #333;
+}
+
+/* Контейнер */
+.inventory-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.inventory-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+/* Заголовок */
+.inventory-header {
+    padding: 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.inventory-title {
+    font-size: 22px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inventory-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-top: 4px;
+}
+
+.icon-blue {
+    color: #2563eb;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* Кнопки */
+.btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.btn-secondary {
+    background: white;
+    border: 1px solid #ccc;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background: #f5f5f5;
+}
+
+/* Фильтры */
+.filters {
+    padding: 20px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.hidden {
+    display: none;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Таблица */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.inventory-table th,
+.inventory-table td {
+    padding: 12px;
+    text-align: left;
+}
+
+.inventory-table thead {
+    background: #f3f4f6;
+}
+
+.inventory-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+/* Фото */
+.item-photo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.item-photo.placeholder {
+    background: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+}
+
+/* Текст */
+.item-name {
+    font-weight: bold;
+}
+
+.item-desc {
+    font-size: 12px;
+    color: #666;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Бейджи */
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-green {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-yellow {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-red {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.badge-blue {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-gray {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* Действия */
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-view {
+    color: #2563eb;
+}
+
+.action-view:hover {
+    color: #1d4ed8;
+}
+
+.action-edit {
+    color: #d97706;
+}
+
+.action-edit:hover {
+    color: #b45309;
+}
+
+.action-delete {
+    color: #dc2626;
+}
+
+.action-delete:hover {
+    color: #b91c1c;
+}
+
+/* Пагинация */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.pagination-info {
+    font-size: 14px;
+}
+
+.pagination-links {
+    display: flex;
+    gap: 5px;
+}
+
+.page-link {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #333;
+}
+
+.page-link.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.page-link:hover {
+    background: #f5f5f5;
+}
+
+.page-dots {
+    padding: 6px 10px;
+    color: #999;
+}
+
+/* Сообщение пустоты */
+.empty-msg {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    padding: 20px;
+}
+
+.text-right {
+    text-align: right;
+}
+</style>
+
+<div class="inventory-container">
+    <div class="inventory-card">
+        <!-- Заголовок с кнопками -->
+        <div class="inventory-header">
+            <div>
+                <h1 class="inventory-title">
+                    <i class="fas fa-boxes icon-blue"></i>
+                    Управление инвентарём
+                </h1>
+                <p class="inventory-subtitle">Всего активов: {{ items|length }}</p>
+            </div>
+            <div class="header-buttons">
+                {% if session.role == 'admin' %}
+                <a href="/add" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Добавить актив
+                </a>
+                {% endif %}
+                <!-- <button onclick="toggleFilters()" class="btn btn-secondary">
+                    <i class="fas fa-filter"></i>
+                    Фильтры
+                </button> -->
+            </div>
+        </div>
+
+        <!-- Фильтры
+        <div id="filters" class="filters hidden">
+            <form method="GET" class="filter-form">
+                <div class="form-group">
+                    <label>Поиск</label>
+                    <input type="text" name="search" placeholder="Название или описание">
+                </div>
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select name="category">
+                        <option value="">Все категории</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="status">
+                        <option value="">Все статусы</option>
+                        <option value="в работе">В работе</option>
+                        <option value="на складе">На складе</option>
+                        <option value="ремонт">В ремонте</option>
+                        <option value="списан">Списан</option>
+                    </select>
+                </div>
+                <div class="form-group align-bottom">
+                    <button type="submit" class="btn btn-primary">Применить</button>
+                </div>
+            </form>
+        </div> -->
+
+        <!-- Таблица активов -->
+        <div class="table-wrapper">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Фото</th>
+                        <th>Название</th>
+                        <th>Категория</th>
+                        <th>Количество</th>
+                        <th>Статус</th>
+                        <th class="text-right">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            {% if item.get('photo') %}
+                            <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="{{ item.name }}" class="item-photo">
+                            {% else %}
+                            <div class="item-photo placeholder">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="item-name">{{ item.name }}</div>
+                            <div class="item-desc">{{ item.description|default('', true) }}</div>
+                        </td>
+                        <td>{{ item.category }}</td>
+                        <td>
+                            <span class="badge {% if item.quantity > 5 %}badge-green{% elif item.quantity > 0 %}badge-yellow{% else %}badge-red{% endif %}">
+                                {{ item.quantity }} шт.
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if item.status == 'в работе' %}badge-blue{% elif item.status == 'на складе' %}badge-green{% elif item.status == 'ремонт' %}badge-yellow{% else %}badge-gray{% endif %}">
+                                {{ item.status }}
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <div class="actions">
+                                <a href="/inventory/view/{{ item.id }}" class="action-view" title="Просмотр">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if session.role == 'admin' %}
+                                <a href="/inventory/edit/{{ item.id }}" class="action-edit" title="Редактировать">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="/inventory/delete/{{ item.id }}" class="action-delete" title="Удалить" onclick="return confirm('Вы уверены, что хотите удалить этот актив?')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-msg">Активы не найдены</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Пагинация -->
+        {% if pagination and pagination.pages > 1 %}
+        <div class="pagination">
+            <div class="pagination-info">
+                Показано <b>{{ pagination.first_item }}</b> - <b>{{ pagination.last_item }}</b> из <b>{{ pagination.total_items }}</b>
+            </div>
+            <div class="pagination-links">
+                {% if pagination.has_prev %}
+                <a href="?page={{ pagination.prev_num }}" class="page-link">Назад</a>
+                {% endif %}
+                {% for page in pagination.iter_pages() %}
+                    {% if page %}
+                    <a href="?page={{ page }}" class="page-link {% if page == pagination.page %}active{% endif %}">{{ page }}</a>
+                    {% else %}
+                    <span class="page-dots">...</span>
+                    {% endif %}
+                {% endfor %}
+                {% if pagination.has_next %}
+                <a href="?page={{ pagination.next_num }}" class="page-link">Вперед</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleFilters() {
+    document.getElementById('filters').classList.toggle('hidden');
+}
+</script>
+{% endblock %}
