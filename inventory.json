@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "name": "Tv",
+    "category": "Другое",
+    "quantity": 12,
+    "status": "на складе",
+    "location": "122",
+    "owner": "Admin",
+    "specs": "Lg/Samsung",
+    "description": null,
+    "photo": "20251202_174746_p.jpg",
+    "created_at": "2025-12-02 17:47:46",
+    "created_by": "orif",
+    "updated_at": "2025-12-02 18:00:25",
+    "updated_by": "orif",
+    "history": {
+      "timestamp": "2025-12-02 18:00:25",
+      "user": "orif",
+      "action": "edit",
+      "changes": {
+        "quantity": [
+          123,
+          12
+        ],
+        "location": [
+          "1221",
+          "122"
+        ],
+        "owner": [
+          "Admi",
+          "Admin"
+        ],
+        "specs": [
+          "Lg/Samsungg",
+          "Lg/Samsung"
+        ]
+      }
+    }
+  }
+]
